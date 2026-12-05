@@ -18,6 +18,14 @@ jobs:
       # Checkout the code
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 🆕 Gitleaks needs the full Git history
+
+      # 🆕 Gitleaks scan (before compilation)
+      - name: Run Gitleaks scan
+        uses: zricethezav/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Install Java
       - name: Set up JDK 21
