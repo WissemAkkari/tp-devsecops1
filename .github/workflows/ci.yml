@@ -70,7 +70,7 @@ jobs:
           docker stop democyber-test
           docker rm democyber-test
 
-      # 🆕 Trivy scan
+            # Trivy scan
       - name: Build Docker image for Trivy
         run: docker build -t democyber:latest .
 
@@ -78,6 +78,19 @@ jobs:
         uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: democyber:latest
-          format: 'table'
+          format: 'json'
+          output: 'trivy-report.json'
           exit-code: '1'
           severity: 'CRITICAL,HIGH'
+
+      # Upload the Trivy report
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.json
+
+      # Push Docker image to Docker Hub
+      - name: Push Docker image
+        run: docker push $DOCKER_IMAGE_NAME
